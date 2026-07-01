@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Настёк — ароматы для тебя</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ===== БАЗА ===== */
+        :root {
+            --bg-color: #0a0a0a;
+            --text-main: #f5f1eb;
+            --accent-gold: #c5a56f;
+            --card-bg: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== НОВАЯ АНИМАЦИЯ КАРТОЧЕК ПРИ СКРОЛЛЕ ===== */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s, opacity 0.5s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            opacity: 0.2;
+            transform: scale(0.92);
+            transition: opacity 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        box-shadow 0.3s ease,
+                        border-color 0.3s ease;
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Убираем старую анимацию */
+        .animate-on-scroll {
+            opacity: 1;
+            transform: none;
+        }
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        .card:hover {
+            transform: scale(1.02) translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            border-color: var(--accent-gold);
+        }
+
+        /* ===== РАЗНОЦВЕТНЫЕ ПАРЯЩИЕ КОТИКИ (рандомные позиции) ===== */
+        .floating-cat {
+            position: fixed;
+            font-size: 2.8rem;
+            pointer-events: none;
+            z-index: 999;
+            animation: floatCat 15s infinite alternate ease-in-out;
+            opacity: 0.2;
+            filter: drop-shadow(0 0 6px rgba(197, 165, 111, 0.2));
+        }
+
+        /* Каждый кот получает свой цвет через JS, но зададим базовые стили */
+        .floating-cat.color-1 { color: #f5a623; opacity: 0.25; }
+        .floating-cat.color-2 { color: #d4a5a5; opacity: 0.2; }
+        .floating-cat.color-3 { color: #a8c4a0; opacity: 0.2; }
+        .floating-cat.color-4 { color: #b8a9c9; opacity: 0.2; }
+        .floating-cat.color-5 { color: #f0c8b0; opacity: 0.25; }
+        .floating-cat.color-6 { color: #8fc1c9; opacity: 0.2; }
+        .floating-cat.color-7 { color: #e8b4b8; opacity: 0.2; }
+        .floating-cat.color-8 { color: #c5a56f; opacity: 0.3; }
+
+        @keyframes floatCat {
+            0% {
+                transform: translate(0, 0) rotate(-12deg) scale(1);
+            }
+            25% {
+                transform: translate(30px, -25px) rotate(5deg) scale(1.1);
+            }
+            50% {
+                transform: translate(-15px, -45px) rotate(-5deg) scale(0.95);
+            }
+            75% {
+                transform: translate(25px, -15px) rotate(8deg) scale(1.05);
+            }
+            100% {
+                transform: translate(-20px, -35px) rotate(-8deg) scale(1.15);
+            }
+        }
+
+        /* ===== ШАПКА ===== */
+        header {
+            padding: 1.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 10, 0.98);
+            backdrop-filter: blur(4px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--accent-gold);
+        }
+
+        /* ===== ГЕРОЙ ===== */
+        .hero-section {
+            padding: 4rem 1rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-cat {
+            font-size: 4.5rem;
+            display: inline-block;
+            animation: heroCatBounce 2.5s infinite alternate ease-in-out;
+        }
+
+        @keyframes heroCatBounce {
+            0% {
+                transform: translateY(0) rotate(-6deg);
+            }
+            100% {
+                transform: translateY(-18px) rotate(6deg);
+            }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: var(--text-main);
+            text-shadow: 0 0 20px rgba(197, 165, 111, 0.4);
+            font-weight: 700;
+        }
+
+        .hero-sub {
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== СЕТКА ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2.5rem;
+            padding: 1rem 0 2rem;
+        }
+
+        .card-img-wrapper {
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            position: relative;
+            background-color: #111;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            display: block;
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.1);
+        }
+
+        /* ===== КОТИК-НАКЛЕЙКА НА КАРТОЧКЕ ===== */
+        .card-cat-sticker {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            font-size: 2.4rem;
+            opacity: 0.2;
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+            z-index: 2;
+            transform: rotate(12deg);
+        }
+
+        .card:hover .card-cat-sticker {
+            opacity: 0.7;
+            transform: rotate(0deg) scale(1.2);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .card .short-desc {
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .full-desc {
+            font-size: 0.95rem;
+            color: #ddd;
+            margin-top: auto;
+            flex-grow: 1;
+            font-weight: 400;
+        }
+
+        /* ===== ФУТЕР ===== */
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            border-top: 1px solid #222;
+            color: #555;
+            font-size: 0.9rem;
+            margin-top: 3rem;
+        }
+
+        footer .cat-paw {
+            display: inline-block;
+            animation: pawWave 2s infinite alternate;
+        }
+
+        @keyframes pawWave {
+            0% {
+                transform: rotate(-10deg);
+            }
+            100% {
+                transform: rotate(10deg);
+            }
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.4rem;
+            }
+            .floating-cat {
+                display: none;
+            }
+            .hero-cat {
+                font-size: 3rem;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            /* На телефоне карточки становятся чуть заметнее при скролле */
+            .card {
+                opacity: 0.3;
+                transform: scale(0.95);
+            }
+            .card.visible {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ПАРЯЩИЕ КОТИКИ (генерируются JS) ===== -->
+    <div id="floating-cats-container"></div>
+
+    <!-- ===== ШАПКА ===== -->
+    <header>
+        <div class="logo">КИТЯ, <span>С ДР!</span></div>
+        <div style="font-size:1.8rem; opacity:0.6;">🐾</div>
+    </header>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <main>
+        <!-- ГЕРОЙ -->
+        <section class="hero-section">
+            <div class="hero-cat">🐈</div>
+            <h1>Настёк, ароматы для тебя</h1>
+            <p class="hero-sub">
+                Дерзкие. Провокационные. Утончённые. Элегантные. Выбери свой характер.
+                Некоторые даже пахнут пердой.
+            </p>
+            <div style="margin-top:1.8rem; font-size:2rem; opacity:0.3;">~ ✦ ~</div>
+        </section>
+
+        <!-- ЗАГОЛОВОК СЕТКИ -->
+        <h2 style="padding:0 1rem; margin-bottom:1rem; font-weight:400; letter-spacing:2px;">
+            🐱 Что в пакете:
+        </h2>
+
+        <!-- СЕТКА КАРТОЧЕК -->
+        <div class="grid" id="aroma-grid"></div>
+    </main>
+
+    <!-- ===== ФУТЕР ===== -->
+    <footer>
+        <span class="cat-paw">🐾</span> Все права защищены Тарасом.
+        <span style="display:block; margin-top:0.5rem; font-size:0.8rem; opacity:0.5;">
+            (и его пушистым ассистентом)
+        </span>
+    </footer>
+
+    <!-- ============================================================ -->
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // --------------------------------------------------------------
+        // 0. ГЕНЕРАЦИЯ РАЗНОЦВЕТНЫХ ПАРЯЩИХ КОТИКОВ
+        // --------------------------------------------------------------
+        function createFloatingCats() {
+            const container = document.getElementById('floating-cats-container');
+            const catEmojis = ['🐈', '🐈‍⬛', '🐱', '😺', '😸', '😻', '🙀', '🐾'];
+            const colorClasses = ['color-1', 'color-2', 'color-3', 'color-4', 'color-5', 'color-6', 'color-7', 'color-8'];
+            const count = 12; // количество котиков
+
+            for (let i = 0; i < count; i++) {
+                const cat = document.createElement('div');
+                cat.className = `floating-cat ${colorClasses[Math.floor(Math.random() * colorClasses.length)]}`;
+                cat.textContent = catEmojis[Math.floor(Math.random() * catEmojis.length)];
+
+                // Рандомные позиции (в процентах)
+                const left = Math.random() * 90 + 2;
+                const top = Math.random() * 85 + 5;
+                cat.style.left = left + '%';
+                cat.style.top = top + '%';
+
+                // Рандомный размер
+                const size = 2 + Math.random() * 2.5;
+                cat.style.fontSize = size + 'rem';
+
+                // Рандомная скорость анимации
+                const duration = 12 + Math.random() * 18;
+                cat.style.animationDuration = duration + 's';
+
+                // Рандомная задержка
+                cat.style.animationDelay = (Math.random() * -15) + 's';
+
+                container.appendChild(cat);
+            }
+        }
+
+        // --------------------------------------------------------------
+        // 1. ДАННЫЕ АРОМАТОВ
+        // --------------------------------------------------------------
+        const aromas = [{
+            name: "Escentric Molecules Molecule 05",
+            image: "img/1molecula.webp",
+            short: "Минималистичный, уютный аромат на базе молекулы кашмерана.",
+            full: "Аромат-эксперимент от Гезы Шёна, построенный вокруг одной молекулы — кашмерана."
+        }, {
+            name: "Zarkoperfume Purple Molecule 070.07",
+            image: "img/cat2.webp",
+            short: "Лёгкий, воздушный, сладковато‑сливочный аромат.",
+            full: "Идея — создать «свежесть северного утра» с фруктово‑сливочным оттенком."
+        }, {
+            name: "Jacques Bogart Bogart",
+            image: "img/cat3.webp",
+            short: "Классический мужской шипр: строгий, собранный.",
+            full: "Классический мужской шипр 1975 года, названный в честь актёра Хамфри Богарта."
+        }, {
+            name: "Chabaud Maison de Parfum Lait et Chocolat",
+            image: "img/cat4.webp",
+            short: "Уютный гурманский аромат: чашка горячего шоколада.",
+            full: "Ольфактивная история про тепло, сладость и комфорт."
+        }, {
+            name: "Mancera Hindu Kush",
+            image: "img/cat5.webp",
+            short: "Плотный, дымный, пряный аромат.",
+            full: "Вдохновлён атмосферой Гималаев и специфической растительностью региона."
+        }, {
+            name: "Serge Lutens Chergui",
+            image: "img/cat6.webp",
+            short: "Про горячий ветер пустыни.",
+            full: "Образ пустыни: сухой, горячий воздух, нагретые травы, капля мёда."
+        }, {
+            name: "Vilhelm Parfumerie London Funk",
+            image: "img/cat7.webp",
+            short: "Современная городская история: зелень, кожа, специи.",
+            full: "Современная городская история от Яна Вильгельма Альгрена: Лондон как место контрастов, где смешиваются зелень, кожа, специи и урбанистическая энергия."
+        }, {
+            name: "Frederic Malle Portrait of a Lady",
+            image: "img/cat8.webp",
+            short: "Драматичный, почти готический образ «портрета леди».",
+            full: "Драматичный, почти готический образ «портрета леди», вдохновлённый одноимённым романом Генри Джеймса."
+        }, {
+            name: "ORTO PARISI Stercus",
+            image: "img/cat9.webp",
+            short: "Провокационный аромат плодородия: запах сырой земли и мха.",
+            full: "Провокационная работа Алессандро Гуалтьери для ORTO PARISI: идея плодородия, земли, перегноя, цикла жизни и разложения."
+        }, {
+            name: "Aedes de Venustas Eau de Parfum",
+            image: "img/cat10.webp",
+            short: "«Сад наоборот»: зелень, листья, стебли, тёмные смолы.",
+            full: "Культовый аромат бутика Aedes de Venustas. Это «сад наоборот»: не привычные цветы, а зелень, листья, стебли, кисловатые ягоды и тёмные смолы."
+        }, {
+            name: "Le Labo Santal 33",
+            image: "img/cat11.webp",
+            short: "Древесно‑молочный, слегка кожаный, икона современной ниши.",
+            full: "Один из самых узнаваемых ароматов современной ниши. Santal 33 — это «унисекс‑икона»: минималистичный, но харизматичный."
+        }, {
+            name: "ORTO PARISI Megamare",
+            image: "img/cat12.webp",
+            short: "Солёный, минеральный, влажный: запах шторма и мокрого побережья.",
+            full: "Морская стихия без типичной «пляжной» сладости: это не про кокосовый лосьон, а про солёные волны, мокрые камни, водоросли и холодный ветер."
+        }, {
+            name: "Nasomatto Baraonda",
+            image: "img/cat13.webp",
+            short: "Густой, тягучий, «алкогольный»: аромат уютного переполоха.",
+            full: "«Шум», «переполох», «хаос» — именно так переводится название. Это аромат про уютное, но бурное застолье: алкоголь, сухофрукты, пряности, сладкая выпечка и тёплая древесина."
+        }];
+
+        // --------------------------------------------------------------
+        // 2. ОТРИСОВКА КАРТОЧЕК
+        // --------------------------------------------------------------
+        const grid = document.getElementById('aroma-grid');
+
+        aromas.forEach((aroma, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            // задержка для каскадного эффекта
+            card.style.transitionDelay = `${(index % 4) * 0.08}s`;
+
+            // Набор эмодзи-котов для наклеек
+            const catEmojis = ['🐈', '🐈‍⬛', '🐱', '😺', '😸', '😻', '🙀', '🐾'];
+            const randomCat = catEmojis[Math.floor(Math.random() * catEmojis.length)];
+
+            card.innerHTML = `
+                <div class="card-img-wrapper">
+                    <img src="${aroma.image}" alt="${aroma.name}" class="card-img" loading="lazy" />
+                    <div class="card-cat-sticker">${randomCat}</div>
+                </div>
+                <div class="card-content">
+                    <h3>${aroma.name}</h3>
+                    <p class="short-desc">${aroma.short}</p>
+                    <p class="full-desc">${aroma.full}</p>
+                </div>
+            `;
+
+            grid.appendChild(card);
+        });
+
+        // --------------------------------------------------------------
+        // 3. ОТСЛЕЖИВАНИЕ ПОЯВЛЕНИЯ ПРИ СКРОЛЛЕ (Intersection Observer)
+        //    Теперь карточки проявляются с эффектом "выделения"
+        // --------------------------------------------------------------
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.2, // 20% карточки видно — запускаем анимацию
+        });
+
+        // Наблюдаем за карточками
+        document.querySelectorAll('.card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // --------------------------------------------------------------
+        // 4. ПОКАЗЫВАЕМ КАРТОЧКИ, КОТОРЫЕ УЖЕ ВИДНЫ ПРИ ЗАГРУЗКЕ
+        // --------------------------------------------------------------
+        setTimeout(() => {
+            document.querySelectorAll('.card').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight && rect.bottom > 0) {
+                    el.classList.add('visible');
+                }
+            });
+        }, 200);
+
+        // --------------------------------------------------------------
+        // 5. ЗАПУСКАЕМ ПАРЯЩИХ КОТИКОВ
+        // --------------------------------------------------------------
+        createFloatingCats();
+    </script>
+
+</body>
+</html>
